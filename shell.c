@@ -40,7 +40,11 @@ int main(int argc, char *argv[])
 		if (line[0] == '\0')
 			continue;
 
-		args[0] = line;
+		args[0] = strtok(line, " \t\n");
+
+		if (args[0] == NULL)
+			continue;
+
 		args[1] = NULL;
 
 		pid = fork();
@@ -52,7 +56,7 @@ int main(int argc, char *argv[])
 		}
 		else if (pid == 0)
 		{
-			execve(line, args, environ);
+			execve(args[0], args, environ);
 			perror(argv[0]);
 			free(line);
 			exit(127);
