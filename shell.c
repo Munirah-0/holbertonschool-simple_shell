@@ -6,11 +6,12 @@
 #include <sys/wait.h>
 
 /**
- * main - Entry point
- *
- * Return: Always 0
+ * main - Entry point of the simple shell
+ * @argc: Number of argument
+ * @argv: Array of arguments
+ * Return: Exit status of the last command
  */
-int main(void)
+int main(int argc, char *argv[])
 {
 	char *line = NULL;
 	size_t len = 0;
@@ -18,6 +19,10 @@ int main(void)
 	pid_t pid;
 	extern char **environ;
 	char *args[2];
+	int status;
+	int exit_status = 0;
+
+	(void)argc;
 
 	while (1)
 	{
@@ -43,20 +48,29 @@ int main(void)
 		if (pid == -1)
 		{
 			perror("fork");
+			exit_status = 1;
 		}
 		else if (pid == 0)
 		{
 			execve(line, args, environ);
-			perror("./hsh");
+			perror(argv[0]);
 			free(line);
 			exit(127);
 		}
 		else
 		{
-			wait(NULL);
+			if (wait(&status) == -1)
+			{
+				perror("wait");
+				exit_status = 1;
+			}
+			else if (WIFEXITED(status))
+				exit_status = WEXITSTATUS(status);
+			else if (WIFSIGNALED(status))
+				exit_status = 128 + WTERMSIG(status);		
 		}	
 	}
 	free(line);	
-	return (0);
+	return (exit_status);
 }
 
