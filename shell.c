@@ -18,9 +18,10 @@ int main(int argc, char *argv[])
 	size_t length;
 	pid_t pid;
 	extern char **environ;
-	char *args[2];
+	char *args[100];
 	int status;
 	int exit_status = 0;
+	int i;
 
 	(void)argc;
 
@@ -40,12 +41,18 @@ int main(int argc, char *argv[])
 		if (line[0] == '\0')
 			continue;
 
-		args[0] = strtok(line, " \t\n");
+		i = 0;
+		args[i] = strtok(line, " \t\n");
 
 		if (args[0] == NULL)
 			continue;
 
-		args[1] = NULL;
+		while (args[i] != NULL && i < 98)
+		{
+			i++;
+			args[i] = strtok(NULL, " \t\n");
+		}
+		args[i + 1] = NULL;
 
 		pid = fork();
 
