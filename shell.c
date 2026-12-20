@@ -51,6 +51,9 @@ int main(int argc, char *argv[])
 		}
 		args[i + 1] = NULL;
 
+		if (strcmp(args[0], "exit") == 0)
+			break;
+
 		cmd_path = find_path(args[0]);
 		if (cmd_path == NULL)
 		{
