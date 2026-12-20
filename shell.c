@@ -1,9 +1,4 @@
-#include <unistd.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/types.h>
-#include <sys/wait.h>
+#include "shell.h"
 
 /**
  * main - Entry point of the simple shell
@@ -17,11 +12,12 @@ int main(int argc, char *argv[])
 	size_t len = 0;
 	size_t length;
 	pid_t pid;
-	extern char **environ;
 	char *args[100];
+	char *cmd_path;
 	int status;
 	int exit_status = 0;
 	int i;
+	unsigned int count = 0;
 
 	(void)argc;
 
@@ -32,6 +28,7 @@ int main(int argc, char *argv[])
 
 		if (getline(&line, &len, stdin) == -1)
 			break;
+		count++;
 
 		length = strlen(line);
 
@@ -54,6 +51,15 @@ int main(int argc, char *argv[])
 		}
 		args[i + 1] = NULL;
 
+		cmd_path = find_path(args[0]);
+		if (cmd_path == NULL)
+		{
+			fprintf(stderr, "%s: %u: %s: not found\n",
+				argv[0], count, args[0]);
+			exit_status = 127;
+			continue;
+		}
+
 		pid = fork();
 
 		if (pid == -1)
@@ -63,8 +69,9 @@ int main(int argc, char *argv[])
 		}
 		else if (pid == 0)
 		{
-			execve(args[0], args, environ);
+			execve(cmd_path, args, environ);
 			perror(argv[0]);
+			free(cmd_path);
 			free(line);
 			exit(127);
 		}
@@ -78,10 +85,10 @@ int main(int argc, char *argv[])
 			else if (WIFEXITED(status))
 				exit_status = WEXITSTATUS(status);
 			else if (WIFSIGNALED(status))
-				exit_status = 128 + WTERMSIG(status);		
-		}	
+				exit_status = 128 + WTERMSIG(status);
+		}
+		free(cmd_path);
 	}
-	free(line);	
+	free(line);
 	return (exit_status);
 }
-
