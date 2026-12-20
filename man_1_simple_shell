@@ -1,0 +1,19 @@
+.TH SIMPLE_SHELL 1
+.SH NAME
+hsh \- simple UNIX command line interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+Simple Shell is a command line interpreter written in C.
+It allows users to execute commands and interact with the operating system.
+.SH USAGE
+Run ./hsh to start the shell.
+Enter a command at the prompt.
+Type exit to terminate the shell.
+.SH EXAMPLE
+.nf
+($) /bin/ls
+($) exit
+.fi
+.SH AUTHORS
+See the AUTHORS file for the list of contributors.
