@@ -54,6 +54,15 @@ int main(int argc, char *argv[])
 		if (strcmp(args[0], "exit") == 0)
 			break;
 
+		if (strcmp(args[0], "env") == 0)
+		{
+			for (i = 0; environ[i] != NULL; i++)
+				printf("%s\n", environ[i]);
+			fflush(stdout);
+			exit_status = 0;
+			continue;
+		}
+
 		cmd_path = find_path(args[0]);
 		if (cmd_path == NULL)
 		{
