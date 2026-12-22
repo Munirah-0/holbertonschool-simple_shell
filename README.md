@@ -36,16 +36,22 @@ The shell allows users to execute commands and interact with the operating syste
 - Does not call `fork` if the command does not exist
 - Prints `./hsh: <line>: <command>: not found` and exits with status `127` when a command is not found
 - Handles end of file (`Ctrl+D`)
+- Built-ins: `exit` exits the shell, `env` prints the environment
 
 ## Files
 
 | File | Description | How it works |
 |---|---|---|
 | [`shell.h`](./shell.h) | Header file | Include guard, the includes, `extern char **environ` and the prototypes |
-| [`shell.c`](./shell.c) | `main`: runs the shell loop | Prints the prompt, reads a line with `getline`, splits it with `strtok`, finds the command, then `fork`, `execve` and `wait` |
+| [`shell.c`](./shell.c) | `main`: runs the shell loop | Prints the prompt, reads a line with `getline`, then calls the functions below in order |
+| | `print_not_found`: prints the error of a missing command | Prints `name: line: command: not found` to `stderr` |
+| [`execute.c`](./execute.c) | `run_command`: runs a command | `fork`, then `execve` in the child and `wait` in the parent; returns the exit status |
+| [`split.c`](./split.c) | `split_line`: splits a line into words | Uses `strtok` with `" \t\n"`; returns the number of words, `0` for an empty line |
 | [`path.c`](./path.c) | `_getenv`: returns the value of an environment variable | Loops on `environ` and matches `name=` |
 | | `build_path`: joins a directory and a command | Allocates `dir/cmd` and checks it with `stat`; returns `NULL` if it does not exist |
 | | `find_path`: returns the full path of a command | A command with `/` is checked as it is; otherwise each directory of a copy of `PATH` is tried; returns `NULL` if not found |
+| [`builtins.c`](./builtins.c) | `handle_builtin`: runs `exit` and `env` | Returns `-1` for `exit`, `1` if a built-in ran, `0` otherwise |
+| | `print_env`: prints the environment | Loops on `environ`, then `fflush` so the output keeps its order |
 | [`man_1_simple_shell`](./man_1_simple_shell) | Manual page | Read it with `man ./man_1_simple_shell` |
 | [`AUTHORS`](./AUTHORS) | Contributors | Everyone who contributed to the repository |
 
